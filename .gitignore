@@ -1,0 +1,11 @@
+# Folders
+
+out/
+
+# Files
+
+*.dev
+*.layout
+*.win
+/*.exe
+*.o
