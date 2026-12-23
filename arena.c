@@ -25,7 +25,7 @@ Arena *arena_create(size_t capacity) {
 	return NULL;
 }
 
-void *arena_alloc(size_t size) {
+void *arena_alloc(Arena* arena, size_t size) {
 	return NULL;
 }
 
