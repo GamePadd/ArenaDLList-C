@@ -1,3 +1,5 @@
+#define DEBUG
+
 #include <assert.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -12,6 +14,13 @@
 
 #include <stdalign.h>
 #define ALIGN_OF _Alignof(max_align_t)
+
+#ifdef DEBUG
+	#include <stdio.h>
+	#define PRINT_DEBUG(...) printf(__VA_ARGS__)
+#else
+	#define PRINT_DEBUG(...)
+#endif
 
 STATIC_ASSERT((ALIGN_OF & (ALIGN_OF-1)) == 0, "Align is not power of two");
 
@@ -35,24 +44,41 @@ Arena *arena_create(size_t capacity)
 	arena->capacity = capacity;
 	arena->offset = 0;
 	
+	PRINT_DEBUG("[Arena]: successfully created at %p\n", (void*)arena);
 	return arena;
-	err_free_arena: free(arena);
-	err: return NULL;
+	err_free_arena: 
+		free(arena);
+	err: 
+		PRINT_DEBUG("[Arena]: create error\n");
+		return NULL;
 }
 
 void *arena_alloc(Arena* arena, size_t size) 
 {
+	PRINT_DEBUG("\n[Arena]: alloc request to alloc %zu bytes\n", size);
+	
 	if (arena == NULL || arena->data == NULL || size == 0) { goto alloc_err; }
 
 	if (arena->offset > SIZE_MAX - ALIGN_OF - 1) { goto alloc_err; }
 	
+	PRINT_DEBUG("\n[Arena]: Align offset from %zu to ", arena->offset);
+	
 	arena->offset = (arena->offset + ALIGN_OF - 1) & ~(ALIGN_OF-1);
+	
+	PRINT_DEBUG("%zu\n", arena->offset);
 	
 	if (arena->offset > SIZE_MAX - size) { goto alloc_err; }
 	if (arena->offset + size > arena->capacity) {goto alloc_err; }
 	
 	void* arena_ptr = (char*)arena->data + arena->offset;
+	
+	PRINT_DEBUG("[Arena]: alloc set pointer to %p\n", arena_ptr);
+	
+	PRINT_DEBUG("[Arena]: offset + size: %zu + ", arena->offset);
+	
 	arena->offset+=size;
+	
+	PRINT_DEBUG("%zu = %zu\n", size, arena->offset);
 	
 	return arena_ptr;
 	
@@ -61,12 +87,14 @@ void *arena_alloc(Arena* arena, size_t size)
 
 void arena_reset(Arena *arena) 
 {
-	if (arena != NULL) { arena->offset = 0; }
+	if (arena != NULL) { PRINT_DEBUG("[Arena]: reset %p arena\n", (void*)arena); arena->offset = 0; }
 }
 
 void arena_destroy(Arena *arena) 
 {
 	if (arena == NULL) { return; }
+	PRINT_DEBUG("[Arena]: destroy %p arena\n", (void*)arena);
 	free(arena->data);
 	free(arena);
+	PRINT_DEBUG("[Arena]: arena destroyed\n", (void*)arena);
 }
