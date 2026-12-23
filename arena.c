@@ -3,6 +3,8 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <stddef.h>
+
 #include "arena.h"
 
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -59,21 +61,21 @@ void *arena_alloc(Arena* arena, size_t size)
 	
 	if (arena == NULL || arena->data == NULL || size == 0) { goto alloc_err; }
 
-	if (arena->offset > SIZE_MAX - ALIGN_OF - 1) { goto alloc_err; }
+	if (arena->offset > SIZE_MAX - (ALIGN_OF - 1)) { goto alloc_err; }
 	
 	PRINT_DEBUG("\n[Arena]: Align offset from %zu to ", arena->offset);
 	
-	arena->offset = (arena->offset + ALIGN_OF - 1) & ~(ALIGN_OF-1);
+	size_t offset_temp = (arena->offset + ALIGN_OF - 1) & ~(ALIGN_OF-1);
 	
-	PRINT_DEBUG("%zu\n", arena->offset);
+	PRINT_DEBUG("%zu\n", offset_temp);
 	
-	if (arena->offset > SIZE_MAX - size) { goto alloc_err; }
-	if (arena->offset + size > arena->capacity) {goto alloc_err; }
+	if (offset_temp > SIZE_MAX - size) { goto alloc_err; }
+	if (offset_temp + size > arena->capacity) {goto alloc_err; }
 	
+	arena->offset = offset_temp;
 	void* arena_ptr = (char*)arena->data + arena->offset;
 	
 	PRINT_DEBUG("[Arena]: alloc set pointer to %p\n", arena_ptr);
-	
 	PRINT_DEBUG("[Arena]: offset + size: %zu + ", arena->offset);
 	
 	arena->offset+=size;
@@ -96,5 +98,5 @@ void arena_destroy(Arena *arena)
 	PRINT_DEBUG("[Arena]: destroy %p arena\n", (void*)arena);
 	free(arena->data);
 	free(arena);
-	PRINT_DEBUG("[Arena]: arena destroyed\n", (void*)arena);
+	PRINT_DEBUG("[Arena]: arena destroyed\n");
 }
