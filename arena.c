@@ -5,12 +5,13 @@
 
 #if defined(_MSC_VER) && !defined(__clang__)
     #define STATIC_ASSERT static_assert
+	#define max_align_t double
 #else
     #define STATIC_ASSERT _Static_assert
 #endif
 
 #include <stdalign.h>
-#define ALIGN_OF alignof(max_align_t)
+#define ALIGN_OF _Alignof(max_align_t)
 
 STATIC_ASSERT((ALIGN_OF & (ALIGN_OF-1)) == 0, "Align is not power of two");
 
