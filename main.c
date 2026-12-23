@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "arena.h"
+#include "list.h"
 
 int main() 
 {
