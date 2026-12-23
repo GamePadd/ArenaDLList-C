@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include "arena.h"
 
-
 int main() 
 {
 	Arena* ar = arena_create(255);
