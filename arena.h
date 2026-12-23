@@ -7,6 +7,7 @@
 	#define NODISCARD 		__attribute__((warn_unused_result))
 	#define MALLOC_LIKE 	__attribute__((malloc))
 #elif defined(_MSC_VER)
+	#include <sal.h>
 	#define NODISCARD 		_Check_return_
 	#define MALLOC_LIKE 	_declspec(allocator)
 #else
@@ -20,7 +21,7 @@ typedef struct Arena Arena;
 NODISCARD MALLOC_LIKE Arena *arena_create(size_t capacity);
 
 //Return NULL if size == 0 or arena doesn't have any free space
-MALLOC_LIKE void *arena_alloc(Arena* arena, size_t size);
+NODISCARD void *arena_alloc(Arena* arena, size_t size);
 
 void arena_reset(Arena *arena);
 void arena_destroy(Arena *arena);
