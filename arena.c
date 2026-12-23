@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdlib.h>
 #include "arena.h"
 
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -26,13 +27,17 @@ Arena *arena_create(size_t capacity) {
 }
 
 void *arena_alloc(Arena* arena, size_t size) {
+	if (arena == NULL || arena->data == NULL || size == 0) { return NULL; }
 	return NULL;
 }
 
 void arena_reset(Arena *arena) {
-	
+	if (arena == NULL) { return; }
+	arena->offset = 0;
 }
 
 void arena_destroy(Arena *arena) {
-	
+	if (arena == NULL || arena->data == NULL) { return; }
+	free(arena->data);
+	free(arena);
 }

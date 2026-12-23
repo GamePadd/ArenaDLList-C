@@ -1,9 +1,8 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "arena.h"
 
 int main() {
 	Arena* ar = arena_create(255);
-	free(ar);
+	arena_destroy(ar);
 	return 0;
 }
