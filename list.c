@@ -1,6 +1,9 @@
 #include "list.h"
 #include "arena.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 struct ListNode {
 	void *data;
 	ListNode *next;
@@ -22,10 +25,10 @@ List *list_create(Arena *arena, size_t element_size) {
 	list = arena_alloc(arena, sizeof(*list));
 	if(list == NULL) { goto list_create_err; }
 	
+	memset(list, 0, sizeof(*list)); //Head/Tail is NULL
+	
 	list->arena = arena;
 	list->element_size = element_size;
-	list->head = NULL;
-	list->tail = NULL;
 	
 	PRINT_DEBUG("[List]: created list %p\n", (void*)list);
 	
