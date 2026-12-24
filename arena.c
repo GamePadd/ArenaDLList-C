@@ -1,28 +1,10 @@
-#define DEBUG
-
 #include <assert.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stddef.h>
 
+#include "define.h"
 #include "arena.h"
-
-#if defined(_MSC_VER) && !defined(__clang__)
-    #define STATIC_ASSERT static_assert
-	#define max_align_t double
-#else
-    #define STATIC_ASSERT _Static_assert
-#endif
-
-#include <stdalign.h>
-#define ALIGN_OF _Alignof(max_align_t)
-
-#ifdef DEBUG
-	#include <stdio.h>
-	#define PRINT_DEBUG(...) printf(__VA_ARGS__)
-#else
-	#define PRINT_DEBUG(...)
-#endif
 
 STATIC_ASSERT((ALIGN_OF & (ALIGN_OF-1)) == 0, "Align is not power of two");
 
@@ -57,13 +39,13 @@ Arena *arena_create(size_t capacity)
 
 void *arena_alloc(Arena* arena, size_t size) 
 {
-	PRINT_DEBUG("\n[Arena]: alloc request to alloc %zu bytes\n", size);
+	PRINT_DEBUG("[Arena]: alloc request to alloc %zu bytes\n", size);
 	
 	if (arena == NULL || arena->data == NULL || size == 0) { goto alloc_err; }
 
 	if (arena->offset > SIZE_MAX - (ALIGN_OF - 1)) { goto alloc_err; }
 	
-	PRINT_DEBUG("\n[Arena]: Align offset from %zu to ", arena->offset);
+	PRINT_DEBUG("[Arena]: align offset from %zu to ", arena->offset);
 	
 	size_t offset_temp = (arena->offset + ALIGN_OF - 1) & ~(ALIGN_OF-1);
 	

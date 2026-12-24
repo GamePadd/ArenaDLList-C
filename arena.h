@@ -1,19 +1,7 @@
 #ifndef ARENA_H
 #define ARENA_H
 
-#include <stddef.h>
-
-#if defined(__clang__) || defined(__GNUC__)
-	#define NODISCARD 		__attribute__((warn_unused_result))
-	#define MALLOC_LIKE 	__attribute__((malloc))
-#elif defined(_MSC_VER)
-	#include <sal.h>
-	#define NODISCARD 		_Check_return_
-	#define MALLOC_LIKE 	_declspec(allocator)
-#else
-	#define NODISCARD
-	#define MALLOC_LIKE
-#endif
+#include "define.h"
 
 typedef struct Arena Arena;
 
